@@ -17,7 +17,9 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
   <link rel="shortcut icon" href="favicon.ico">
 
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   :root {
     --glass-bg: rgba(255,255,255,0.18);
@@ -639,6 +641,32 @@
 
   /* ===== CHANGE PASSWORD MODAL ===== */
   /* uses existing .modal styles */
+
+  /* ===== منع انزياح الصفحة للجانب على الموبايل ===== */
+  html, body { max-width: 100%; overflow-x: hidden; }
+  @supports (overflow-x: clip) { html, body { overflow-x: clip; } }
+  /* لا تُرسم واجهة النظام خلف شاشة الدخول */
+  #login-screen:not(.hidden) ~ #app { display: none; }
+
+  #mobile-menu-btn, #sidebar-backdrop { display: none; }
+  @media (max-width: 768px) {
+    .sidebar { visibility: hidden; transition: transform 0.3s, visibility 0.3s; background: rgba(255,255,255,0.94); }
+    .sidebar.open { visibility: visible; box-shadow: -8px 0 40px rgba(31,38,135,0.18); }
+    .main { margin-right: 0; padding: 16px; padding-top: 68px; }
+    #user-topbar { right: 0; padding: 0 12px 0 12px; padding-right: 62px; }
+    #mobile-menu-btn {
+      display: flex; align-items: center; justify-content: center;
+      position: fixed; top: 7px; right: 10px; z-index: 90;
+      width: 40px; height: 38px; border-radius: 11px; border: none;
+      background: linear-gradient(135deg, #6366f1, #2563eb); color: #fff;
+      font-size: 20px; cursor: pointer; box-shadow: 0 4px 14px rgba(99,102,241,0.35);
+    }
+    body.sidebar-open #app { z-index: 96; }
+    #sidebar-backdrop.show {
+      display: block; position: fixed; inset: 0; z-index: 95;
+      background: rgba(15,23,42,0.35);
+    }
+  }
 </style>
 </head>
 <body>
@@ -691,6 +719,7 @@
 
 <!-- ===== USER TOPBAR ===== -->
 <div id="user-topbar" style="display:none;">
+  <button id="mobile-menu-btn" type="button" onclick="toggleSidebar()" aria-label="القائمة">☰</button>
   <div class="topbar-user">
     <div class="topbar-avatar" id="topbar-avatar-letter">A</div>
     <span id="topbar-username">—</span>
@@ -741,6 +770,7 @@
 </div>
 
 <div id="app">
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
 
   <!-- SIDEBAR -->
   <nav class="sidebar" id="sidebar">
@@ -5398,6 +5428,17 @@ async function saveHourlyLeave() {
 </div>
 
 <script>
+function toggleSidebar(force) {
+  const sb = document.getElementById('sidebar');
+  const open = (force === undefined) ? !sb.classList.contains('open') : !!force;
+  sb.classList.toggle('open', open);
+  document.getElementById('sidebar-backdrop').classList.toggle('show', open);
+  document.body.classList.toggle('sidebar-open', open);
+}
+// على الموبايل: إغلاق القائمة بعد اختيار صفحة
+document.getElementById('sidebar').addEventListener('click', e => {
+  if (window.innerWidth <= 768 && e.target.closest('.nav-item, .activity-toggle-btn')) toggleSidebar(false);
+});
 let deferredPrompt = null;
 
 // إظهار تنبيه مشاركة الواتس اب عند إغلاق/تحديث الصفحة
