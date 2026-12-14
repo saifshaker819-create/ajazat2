@@ -1,0 +1,66 @@
+{
+  "name": "leave-management-system",
+  "version": "1.2.0",
+  "description": "نظام إدارة إجازات الموظفين",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --publish never && node scripts/collect-release.js",
+    "dist:portable": "electron-builder --win portable --x64 --publish never && node scripts/collect-release.js",
+    "dist:setup": "electron-builder --win nsis --x64 --publish never && node scripts/collect-release.js",
+    "build": "npm run dist:portable",
+    "build-installer": "npm run dist:setup"
+  },
+  "build": {
+    "appId": "com.leaves.management",
+    "productName": "نظام الإجازات",
+    "directories": {
+      "output": "dist"
+    },
+    "publish": null,
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico"
+    },
+    "portable": {
+      "artifactName": "Ajazat-Portable-${version}.exe"
+    },
+    "nsis": {
+      "artifactName": "Ajazat-Setup-${version}.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerLanguages": [
+        "ar"
+      ],
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "نظام الإجازات",
+      "deleteAppDataOnUninstall": false
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "license-main.js",
+      "sync-main.js",
+      "index.html",
+      "icon.ico"
+    ]
+  },
+  "devDependencies": {
+    "electron": "42.2.0",
+    "electron-builder": "26.8.1"
+  }
+}

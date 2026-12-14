@@ -1,0 +1,34 @@
+name: Build Ajazat (Windows)
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Build installer and portable
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win --x64 --publish never
+      - name: Publish release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          TAG="v$VER"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "نظام الإجازات $VER" --notes "نظام إجازات الموظفين والتدريسيين — تجربة 14 يوماً (المستخدم admin / كلمة المرور admin)"
+          gh release upload "$TAG" dist/Ajazat-Setup-$VER.exe dist/Ajazat-Portable-$VER.exe --clobber
