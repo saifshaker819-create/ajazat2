@@ -7288,5 +7288,51 @@ if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalon
   setTimeout(() => { document.getElementById('ios-install-banner').style.display='block'; }, 2500);
 }
 </script>
+<script>
+(function(){
+// ══════════════ إشعار التحديث ══════════════
+function showUpdateBanner(info) {
+  if (!info || !info.version) return;
+  var el = document.getElementById('upd-banner');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'upd-banner';
+    el.setAttribute('role', 'alert');
+    el.dir = 'rtl';
+    el.style.cssText = 'position:fixed;top:52px;left:50%;transform:translate(-50%,-16px);opacity:0;transition:opacity .35s ease,transform .35s ease;z-index:2147483000;display:flex;align-items:center;gap:14px;box-sizing:border-box;width:max-content;max-width:min(580px,calc(100vw - 24px));padding:12px 16px;background:#fff;color:#1b2430;border-radius:14px;box-shadow:0 12px 40px rgba(15,23,42,.30);border:1px solid #e2e8f0;border-inline-start:5px solid #16a34a;font-family:inherit;font-size:14px;line-height:1.5;text-align:right';
+    el.innerHTML =
+      '<div style="font-size:26px;line-height:1" aria-hidden="true">🔔</div>' +
+      '<div style="flex:1;min-width:0"><div style="font-weight:800;font-size:15px">تحديث جديد متوفر</div>' +
+      '<div style="font-size:12.5px;color:#64748b;margin-top:2px" data-sub></div></div>' +
+      '<button type="button" data-go style="cursor:pointer;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:700;color:#fff;background:#4f46e5;white-space:nowrap">تنزيل التحديث</button>' +
+      '<button type="button" data-later style="cursor:pointer;border:1px solid #e2e8f0;border-radius:10px;padding:9px 14px;font:inherit;color:#475569;background:#fff;white-space:nowrap">لاحقاً</button>';
+    document.body.appendChild(el);
+    var close = function () { el.style.opacity = '0'; el.style.transform = 'translate(-50%,-16px)'; setTimeout(function () { el.remove(); }, 400); };
+    el.querySelector('[data-later]').onclick = close;
+    el.querySelector('[data-go]').onclick = async function () {
+      var b = this; b.disabled = true;
+      var ok = false;
+      try { ok = await window.electronAPI.update.open(); } catch (e) {}
+      b.disabled = false;
+      el.querySelector('[data-sub]').textContent = ok
+        ? 'فُتحت صفحة التنزيل في المتصفح. ثبّت النسخة الجديدة بعد تنزيلها.'
+        : 'تعذّر فتح صفحة التنزيل. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.';
+    };
+    requestAnimationFrame(function () { el.style.opacity = '1'; el.style.transform = 'translate(-50%,0)'; });
+  }
+  var sub = el.querySelector('[data-sub]');
+  sub.textContent = '';
+  sub.appendChild(document.createTextNode('الإصدار '));
+  var v = document.createElement('b'); v.dir = 'ltr'; v.textContent = info.version; sub.appendChild(v);
+  sub.appendChild(document.createTextNode(' — أنت تستخدم '));
+  var c = document.createElement('b'); c.dir = 'ltr'; c.textContent = info.current || ''; sub.appendChild(c);
+}
+
+if (window.electronAPI && window.electronAPI.update) {
+  window.electronAPI.update.onAvailable(showUpdateBanner);
+  window.electronAPI.update.check().then(showUpdateBanner).catch(function(){});
+}
+})();
+</script>
 </body>
 </html>

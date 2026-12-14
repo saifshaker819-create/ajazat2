@@ -6,6 +6,7 @@ const fs   = require('fs')
 if (process.env.AJAZAT_USERDATA) app.setPath('userData', process.env.AJAZAT_USERDATA)
 
 const license = require('./license-main')
+const updater = require('./updater')
 const { SyncMain } = require('./sync-main')
 
 let mainWindow
@@ -90,6 +91,8 @@ app.whenReady().then(() => {
   if (!gotLock) return
   syncMain = new SyncMain(app, ipcMain, () => mainWindow)
   createWindow()
+  // إشعار التحديث (يفحص موقع ALNOOR ويُظهر شريط تحديث بالواجهة)
+  updater.init({ key: 'ajazat', send: info => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('update:available', info) } })
 })
 app.on('window-all-closed', () => app.quit())
 app.on('before-quit', () => { try { if (syncMain) syncMain.stop() } catch (e) {} })

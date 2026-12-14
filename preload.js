@@ -1,6 +1,13 @@
 const { contextBridge, ipcRenderer } = require('electron')
 
 contextBridge.exposeInMainWorld('electronAPI', {
+  // إشعار التحديث
+  update: {
+    check:       () => ipcRenderer.invoke('update:check'),
+    open:        () => ipcRenderer.invoke('update:open'),
+    onAvailable: cb => { ipcRenderer.on('update:available', (e, info) => cb(info)) },
+  },
+
   // نافذة التحكم
   minimize:    () => ipcRenderer.send('window-minimize'),
   maximize:    () => ipcRenderer.send('window-maximize'),
